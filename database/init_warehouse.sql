@@ -1,6 +1,12 @@
+-- Data Warehouse Initialization Script
+-- Author: Elvis Aron
+-- Description: Creates staging and DW schemas with full star-model design
+
+-- SCHEMAS
 CREATE SCHEMA IF NOT EXISTS staging;
 CREATE SCHEMA IF NOT EXISTS dw;
 
+-- STAGING TABLES
 CREATE TABLE IF NOT EXISTS staging.customers (
     customer_id      BIGINT PRIMARY KEY,
     first_name       VARCHAR(100),
@@ -41,10 +47,12 @@ CREATE TABLE IF NOT EXISTS staging.currency_rates (
     CONSTRAINT currency_rates_uk UNIQUE(rate_date, currency_from, currency_to)
 );
 
+-- Helpful indexes for performance
 CREATE INDEX IF NOT EXISTS idx_stg_orders_customer ON staging.orders(customer_id);
 CREATE INDEX IF NOT EXISTS idx_stg_items_order ON staging.order_items(order_id);
 CREATE INDEX IF NOT EXISTS idx_stg_items_product ON staging.order_items(product_id);
 
+-- DIMENSION TABLES
 CREATE TABLE IF NOT EXISTS dw.dim_customer (
     customer_key     BIGSERIAL PRIMARY KEY,
     customer_id      BIGINT UNIQUE NOT NULL,
@@ -77,10 +85,14 @@ CREATE TABLE IF NOT EXISTS dw.dim_time (
     hour_of_day      INT UNIQUE NOT NULL
 );
 
+-- Seed dim_time with hours 0–23 if empty
 INSERT INTO dw.dim_time (hour_of_day)
-SELECT generate_series(0,23)
-WHERE NOT EXISTS (SELECT 1 FROM dw.dim_time);
+SELECT g
+FROM generate_series(0,23) AS g
+WHERE NOT EXISTS (SELECT 1 FROM dw.dim_time)
+ON CONFLICT DO NOTHING;
 
+-- FACT TABLES
 CREATE TABLE IF NOT EXISTS dw.fact_order_line (
     order_line_key   BIGSERIAL PRIMARY KEY,
     order_id         BIGINT NOT NULL,
@@ -114,3 +126,4 @@ CREATE TABLE IF NOT EXISTS dw.fact_order_hourly (
     CONSTRAINT fk_foh_date FOREIGN KEY (date_key) REFERENCES dw.dim_date(date_key),
     CONSTRAINT fk_foh_time FOREIGN KEY (time_key) REFERENCES dw.dim_time(time_key)
 );
+-- END OF SCRIPT
