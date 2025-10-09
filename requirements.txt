@@ -1,4 +1,4 @@
-# Requirements for Data Engineering Challenge
+# Requirements for the eCommerce Data Engineering Challenge
 # Author: Elvis Aron
 
 # Database access
