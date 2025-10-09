@@ -1,5 +1,6 @@
 services:
   # DATABASES (Sources + Data Warehouse)
+
   ecommerce_db1:
     image: postgres:15
     container_name: ecommerce_db1
@@ -109,6 +110,7 @@ services:
         done &&
         airflow scheduler
       "
+
   # AIRFLOW WEBSERVER
 
   airflow-webserver:
