@@ -1,4 +1,4 @@
--- Data Warehouse Initialization Script
+-- DW Initialization Script
 -- Author: Elvis Aron
 -- Description: Creates staging and DW schemas with full star-model design
 

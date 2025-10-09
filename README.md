@@ -1,4 +1,4 @@
-# Data Engineering Challenge — Elvis Aron
+### Data Engineering Challenge — Elvis Aron
 
 ## Architecture Overview
 This project builds a **miniature eCommerce Data Platform** using:
@@ -61,7 +61,6 @@ Wait until all containers are healthy (`docker ps` should show okfor all).
 ### Access Airflow
 
 - URL: http://localhost:8080  
-- Default user: `airflow` / `airflow`
 - Admin user: `admin` / `admin`
 - DAG: `ecom_dw_etl`
 
@@ -102,26 +101,15 @@ docker exec -it data_warehouse psql -U postgres -d postgres -f /docker-entrypoin
 ```
 
 Expected results:
-- `dw.fact_order_line` → > 0 rows
-- `dw.fact_order_hourly` → > 0 rows
-- Totals between both facts ≈ match
+SELECT * FROM dw.fact_order_hourly LIMIT 5;
 
-Sample output:
-```
-staging.orders .......... 10
-dw.dim_customer ......... 10
-dw.fact_order_line ...... 10
-dw.fact_order_hourly .... 10
-```
-
----
-
-
-## Design Diagram
-You can view or edit the system architecture on **Excalidraw**:  
- [Open in Excalidraw.com](https://excalidraw.com/)
-
-*(File: `docs/process_design.png`)*
+ date_key | time_key | total_orders | total_revenue_usd | items_sold 
+----------+----------+--------------+-------------------+------------
+        1 |       14 |            1 |           2400.00 |          3
+        2 |       14 |            1 |            437.80 |          2
+        3 |       14 |            1 |            150.00 |          3
+        4 |       14 |            1 |            550.00 |          1
+        5 |       14 |            1 |            150.00 |          1
 
 ---
 

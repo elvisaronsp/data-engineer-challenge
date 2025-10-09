@@ -1,7 +1,7 @@
 """
-eCommerce → Data Warehouse ETL (Final)
+eCommerce → Data Warehouse ETL 
 Author: Elvis Aron
-Airflow: 2.7.x | Postgres: 15
+Airflow: 2.7 | Postgres: 15
 
 Pipeline:
   [extract_db1_to_staging, extract_db2_to_staging]
@@ -27,9 +27,8 @@ from airflow.utils.dates import days_ago
 import psycopg2
 
 
-# ---------------------------------------------------------------------
 # Airflow defaults
-# ---------------------------------------------------------------------
+
 default_args = {
     "owner": "elvis.aron",
     "depends_on_past": False,
@@ -51,24 +50,21 @@ dag = DAG(
     tags=["etl", "postgres", "airflow", "ecommerce"],
 )
 
-# ---------------------------------------------------------------------
+
 # Connection configs (containers from docker-compose)
-# ---------------------------------------------------------------------
+
 DB_SRC1 = dict(host="ecommerce_db1", dbname="postgres", user="postgres", password="postgres")
 DB_SRC2 = dict(host="ecommerce_db2", dbname="postgres", user="postgres", password="postgres")
 DB_DWH  = dict(host="data_warehouse", dbname="postgres", user="postgres", password="postgres")
 
 
-# ---------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------
+
 def _connect(cfg: dict):
     return psycopg2.connect(**cfg)
 
 
-# ---------------------------------------------------------------------
 # EXTRACT: DB1 -> staging (customers, orders, order_items)
-# ---------------------------------------------------------------------
 def extract_db1_to_staging():
     logging.info("==> Extracting DB1 -> staging (customers, orders, order_items)")
 
@@ -124,10 +120,7 @@ def extract_db1_to_staging():
 
     logging.info("==> DB1 extract complete.")
 
-
-# ---------------------------------------------------------------------
 # EXTRACT: DB2 -> staging (product_descriptions)
-# ---------------------------------------------------------------------
 def extract_db2_to_staging():
     logging.info("==> Extracting DB2 -> staging (product_descriptions)")
 
@@ -153,11 +146,10 @@ def extract_db2_to_staging():
     logging.info("==> DB2 extract complete.")
 
 
-# ---------------------------------------------------------------------
 # (Demo) SEED CURRENCY RATES into staging.currency_rates
 # - Seeds USD→USD=1.0, BRL→USD=0.20, EUR→USD=1.10 for all distinct order dates
 # - Safe no-op if rates already present (UNIQUE(rate_date, currency_from, currency_to))
-# ---------------------------------------------------------------------
+
 def seed_currency_rates_from_orders():
     logging.info("==> Seeding currency rates for order dates (USD, BRL, EUR)")
 
@@ -192,9 +184,8 @@ def seed_currency_rates_from_orders():
     logging.info("==> Currency seeding complete.")
 
 
-# ---------------------------------------------------------------------
+
 # TRANSFORM: staging -> DW (dims + fact_order_line with USD conversion)
-# ---------------------------------------------------------------------
 def transform_staging_to_dw():
     logging.info("==> Transforming staging -> DW (dims + fact_order_line)")
 
@@ -279,9 +270,7 @@ def transform_staging_to_dw():
     logging.info("==> Transform complete: dims and fact_order_line populated.")
 
 
-# ---------------------------------------------------------------------
 # AGGREGATE: Build dw.fact_order_hourly from dw.fact_order_line
-# ---------------------------------------------------------------------
 def aggregate_hourly_to_dw():
     logging.info("==> Aggregating hourly metrics into dw.fact_order_hourly")
 
@@ -306,10 +295,7 @@ def aggregate_hourly_to_dw():
 
     logging.info("==> Hourly aggregation complete.")
 
-
-# ---------------------------------------------------------------------
 # DAG tasks
-# ---------------------------------------------------------------------
 extract_db1 = PythonOperator(
     task_id="extract_db1_to_staging",
     python_callable=extract_db1_to_staging,

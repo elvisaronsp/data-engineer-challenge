@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+
+
 set -e
 
 echo "Waiting for data_warehouse to be ready..."

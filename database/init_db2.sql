@@ -1,3 +1,4 @@
+--Database 2
 DROP TABLE IF EXISTS product_descriptions CASCADE;
 
 CREATE TABLE IF NOT EXISTS product_descriptions (

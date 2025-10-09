@@ -1,5 +1,7 @@
 
 
+--Validation Script
+
 \echo '=== VALIDATION START ==='
 
 -- 1. Row counts (quick overview)

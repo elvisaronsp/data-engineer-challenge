@@ -1,4 +1,4 @@
-# Design Process
+### Design Process
 
 ### 1. Overview
 The goal was to build an end-to-end data pipeline for an eCommerce company that relies on multiple PostgreSQL databases and a public API.  

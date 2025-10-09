@@ -1,8 +1,5 @@
 services:
-  # =====================================================
   # DATABASES (Sources + Data Warehouse)
-  # =====================================================
-
   ecommerce_db1:
     image: postgres:15
     container_name: ecommerce_db1
@@ -52,6 +49,7 @@ services:
     volumes:
       - dw_data:/var/lib/postgresql/data
       - ./database/init_warehouse.sql:/docker-entrypoint-initdb.d/init_warehouse.sql:ro
+      - ./database/validation.sql:/docker-entrypoint-initdb.d/validation.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
@@ -60,9 +58,7 @@ services:
     networks:
       - data_pipeline
 
-  # =====================================================
   # AIRFLOW INIT (via external script)
-  # =====================================================
 
   airflow-init:
     build:
@@ -87,9 +83,7 @@ services:
       - data_pipeline
     entrypoint: ["/bin/bash", "/init_airflow.sh"]
 
-  # =====================================================
   # AIRFLOW SCHEDULER
-  # =====================================================
 
   airflow-scheduler:
     image: elvis/airflow-mvp:latest
@@ -115,10 +109,7 @@ services:
         done &&
         airflow scheduler
       "
-
-  # =====================================================
   # AIRFLOW WEBSERVER
-  # =====================================================
 
   airflow-webserver:
     image: elvis/airflow-mvp:latest
@@ -147,9 +138,7 @@ services:
         airflow webserver
       "
 
-# =====================================================
 # VOLUMES & NETWORK
-# =====================================================
 
 volumes:
   db1_data:

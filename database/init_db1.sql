@@ -1,3 +1,6 @@
+
+--Database 1
+
 DROP TABLE IF EXISTS order_items, orders, customers CASCADE;
 CREATE TABLE IF NOT EXISTS customers (
     customer_id BIGINT PRIMARY KEY,
